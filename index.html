@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISOJANE 67X — портфолио</title>
+<meta name="claude:search" content="Портфолио ISOJANE 67X: монтаж, настройки Free Fire, настройка телефонов, сайты для гильдий и приложения. Одностраничный сайт в стиле жидкого стекла с плавными анимациями.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--mute:#ffffffc4;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#05060d;color:var(--ink);font:400 17px/1.55 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.08}
+a{color:inherit;text-decoration:none}
+section,footer{max-width:1040px;margin:0 auto;padding:80px 18px}
+h2{font-size:clamp(34px,6vw,56px);font-weight:800;margin-bottom:30px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+body>nav,body>section,body>footer{transition:opacity .8s var(--ease)}
+body:has(.intro:not(.done))>:is(nav,section,footer){opacity:0}
+.wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:linear-gradient(160deg,#1b2a8a,#0a0b24 45%,#5a1670)}
+
+.glass{position:relative;border-radius:34px;background:linear-gradient(135deg,#ffffff26,#ffffff08 45%,#ffffff14);
+ -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+ box-shadow:inset 1px 1.5px 1px #ffffffb0,inset -1px -1.5px 1px #ffffff55,inset 0 0 24px #ffffff1f,0 24px 50px #0006}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(280px circle at var(--x,20%) var(--y,0%),#ffffff38,transparent 60%);mix-blend-mode:screen}
+
+nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;padding:6px;z-index:5;font-size:14px;font-weight:600;white-space:nowrap;border-radius:99px!important}
+nav a{padding:8px 14px;border-radius:99px;transition:background .35s var(--ease)}
+nav a:hover,nav a:focus-visible{background:#ffffff33}
+.btn{display:inline-block;padding:14px 26px;border-radius:99px;font-weight:600;transition:transform .45s var(--ease)}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(.95)}
+</style>
+<canvas class="wall" id="wall" aria-hidden="true"></canvas>
+<style>
+#deck{display:grid;width:100%;justify-items:center;padding:56px 0 30px}
+.skip.back{right:auto;left:16px}.back[hidden]{display:none}
+.num{font-size:14px;font-weight:600;color:#8ff5ff;margin-bottom:10px}
+.sum{border-radius:28px;background:#ffffff14;padding:18px;text-align:left;font-size:15px;white-space:pre-line;margin-bottom:6px}
+.prog{position:fixed;left:24px;right:24px;bottom:22px;height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ff0ff,#c98bff,#ff6aa8);transition:width .7s var(--ease)}
+.intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:auto;background:#05061440;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .8s var(--ease),transform .8s var(--ease),visibility .8s}
+.intro.done{opacity:0;transform:scale(1.12);visibility:hidden}
+.slide{grid-area:1/1;width:min(520px,100%);text-align:center;opacity:0;visibility:hidden;transform:translateX(90px) scale(.92);filter:blur(14px);transition:all .75s var(--ease)}
+.slide.on{opacity:1;visibility:visible;transform:none;filter:none}
+.slide.gone{transform:translateX(-90px) scale(.92)}
+.slide h2{font-size:clamp(30px,7vw,48px)}
+.slide p{color:var(--mute);margin-bottom:26px}
+.x.bigx{font-size:clamp(150px,44vw,250px);font-weight:800;line-height:1;margin:0;padding:0 .12em}
+.opt{display:block;width:100%;margin-top:12px;padding:17px;border:0;border-radius:99px;color:#fff;font:600 17px inherit;font-family:inherit;cursor:pointer;opacity:0;transform:translateY(26px);transition:opacity .55s var(--ease),transform .55s var(--ease),scale .3s var(--ease)}
+.slide.on .opt{opacity:1;transform:none;transition-delay:calc(var(--i)*80ms + .2s),calc(var(--i)*80ms + .2s),0s}
+.opt:hover{scale:1.04}.opt:active{scale:.96}
+.dots{position:fixed;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.dots i{width:8px;height:8px;border-radius:9px;background:#ffffff55;transition:all .5s var(--ease)}
+.dots i.on{width:30px;background:#fff}
+.skip{position:fixed;top:16px;right:16px;border:0;background:#ffffff1f;color:#fff;border-radius:99px;padding:8px 16px;font:600 14px inherit;cursor:pointer}
+</style>
+<div class="intro" id="intro" role="dialog" aria-label="Приветствие">
+  <button class="skip" id="skip">Пропустить</button>
+  <button class="skip back" id="back" hidden>← Назад</button>
+  <div id="deck"></div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+</div>
+<style>
+/* фирменная X по всему сайту */
+.mx,h2::after,.card:not(.contact)::before,.opt::before,.num::after{content:"X";font-weight:800;font-style:italic;background:linear-gradient(115deg,#fff 10%,#7ff0ff 35%,#c98bff 55%,#ff6aa8 75%,#ffc46b);background-size:250% 250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo 5s ease-in-out infinite alternate}
+h2::after{display:inline-block;margin-left:.2em;padding-right:.1em;font-size:1em;filter:drop-shadow(0 0 14px #b77bff)}
+.slide h2::after{content:none}
+.num::after{margin-left:8px;padding-right:3px}
+.card:not(.contact)::before{position:absolute;right:18px;top:8px;font-size:46px;padding-right:6px;opacity:.75;pointer-events:none}
+.opt::before{position:absolute;right:22px;top:50%;translate:0 -50%;font-size:22px;padding-right:4px}
+nav .mx{font-size:22px;align-self:center;padding:0 8px 0 10px}
+.ghost{position:fixed;right:-8vmax;bottom:-10vmax;font-size:80vmax;line-height:1;font-weight:800;font-style:italic;color:transparent;-webkit-text-stroke:2px #ffffff14;z-index:-1;pointer-events:none;animation:sway 9s ease-in-out infinite}
+.spark{position:fixed;z-index:30;pointer-events:none;font-weight:800;font-style:italic;font-size:26px;color:#9ff4ff;text-shadow:0 0 14px #b77bff}
+</style>
+<div class="ghost" aria-hidden="true">X</div>
+<nav class="glass lens"><a class="mx" href="#" aria-label="Наверх">X</a><a href="#skills">Услуги</a><a href="#work">Работы</a><a href="#settings">Настройки</a><a href="#contact">Связь</a></nav>
+
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero h1{font-size:clamp(46px,12vw,124px);font-weight:800;animation:up 1.1s var(--ease) both}
+.nick{display:block;font-size:.72em;margin-top:.1em}
+.x{display:inline-block;font-style:italic;font-size:1.75em;line-height:.8;vertical-align:-.12em;margin-left:.02em;padding:0 .08em;
+ background:linear-gradient(115deg,#fff 15%,#7ff0ff 32%,#c98bff 50%,#ff6aa8 66%,#ffc46b 80%,#fff 92%);background-size:250% 250%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #ffffffcc;
+ filter:drop-shadow(0 0 22px #b77bff);animation:holo 5s ease-in-out infinite alternate,sway 4s ease-in-out infinite}
+.hero p{max-width:520px;color:var(--mute);margin:30px 0;font-size:clamp(17px,2.4vw,21px);animation:up 1.1s .15s var(--ease) both}
+.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:up 1.1s .3s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(34px)}}
+@keyframes holo{from{background-position:0 0}to{background-position:100% 100%}}
+@keyframes sway{50%{transform:rotate(9deg) scale(1.07)}}
+</style>
+<section class="hero">
+  <h1>ISOJANE<span class="nick">67<span class="x">X</span></span></h1>
+  <p>Монтаж, настройки Free Fire, настройка телефонов, сайты для гильдий и приложения. Кулоб, Таджикистан.</p>
+  <div class="btns"><a class="btn glass lens" href="#work">Мои работы</a><a class="btn glass lens" href="https://www.tiktok.com/@code.by.iso.pups_" target="_blank" rel="noopener">TikTok</a></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{padding:28px}
+.card .ico{font-size:40px;display:block;margin-bottom:14px}
+.card h3{font-size:23px;margin-bottom:8px}
+.card p{color:var(--mute);font-size:16px}
+.rv{transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.wait{opacity:0;transform:translateY(50px) scale(.95)}
+</style>
+<section id="skills">
+  <h2 class="rv">Что я делаю</h2>
+  <div class="grid">
+    <div class="card glass lens rv"><span class="ico">🎬</span><h3>Монтаж</h3><p>Монтирую видео.</p></div>
+    <div class="card glass lens rv"><span class="ico">🎯</span><h3>Настройки Free Fire</h3><p>Подбираю и даю настройки для игры.</p></div>
+    <div class="card glass lens rv"><span class="ico">📱</span><h3>Настройка телефонов</h3><p>Настраиваю телефон под ваши задачи.</p></div>
+    <div class="card glass lens rv"><span class="ico">🛡️</span><h3>Сайты для гильдий</h3><p>Правила, состав, заявки на вступление.</p></div>
+    <div class="card glass lens rv"><span class="ico">💻</span><h3>Сайты и приложения</h3><p>От генератора аватарок до приложения для Android.</p></div>
+  </div>
+</section>
+
+<style>
+.work{display:flex;flex-direction:column;align-items:flex-start;min-height:230px;transition:opacity .9s var(--ease),transform .5s var(--ease)}
+a.work:hover{transform:translateY(-8px)}
+.work small{font-size:13px;font-weight:600;color:#8ff5ff;margin-bottom:12px}
+.work b{margin-top:auto;padding-top:18px;font-size:15px}
+</style>
+<section id="montage">
+  <h2 class="rv">Мой монтаж</h2>
+  <div class="card glass lens rv" style="max-width:640px;margin:0 auto;text-align:center"><span class="ico">🎬</span><h3>Ролики в TikTok</h3><p style="margin-bottom:22px">Мои работы по монтажу смотрите в аккаунте @code.by.iso.pups_</p><a class="btn glass" href="https://www.tiktok.com/@code.by.iso.pups_" target="_blank" rel="noopener">Смотреть ролики ↗</a></div>
+</section>
+
+<section id="work">
+  <h2 class="rv">Мои работы</h2>
+  <div class="grid">
+    <a class="card work glass lens rv" href="https://creator891.github.io/shx-guild-site/" target="_blank" rel="noopener"><small>Free Fire</small><h3>SHX 亗</h3><p>Портал гильдии: правила, состав и заявки.</p><b>Открыть ↗</b></a>
+    <a class="card work glass lens rv" href="https://creator891.github.io/tajfly/" target="_blank" rel="noopener"><small>Сайт</small><h3>TajFly</h3><p>Заявки на авиабилеты из Таджикистана через WhatsApp и Telegram.</p><b>Открыть ↗</b></a>
+    <a class="card work glass lens rv" href="https://creator891.github.io/sharipov-emulator-fixer./" target="_blank" rel="noopener"><small>Инструмент</small><h3>Emulator Fixer</h3><p>Помощь с лагами, чёрным экраном и вылетами эмулятора.</p><b>Открыть ↗</b></a>
+    <a class="card work glass lens rv" href="https://creator891.github.io/logo-creater-pro/" target="_blank" rel="noopener"><small>Генератор</small><h3>Мега Аватарки</h3><p>Аватарка с вашим ником на трёх языках, скачивается в PNG.</p><b>Открыть ↗</b></a>
+    <div class="card work glass lens rv"><small>В разработке</small><h3>TAJ APP</h3><p>Такси, еда, доставка и маркет в одном Android-приложении.</p></div>
+    <div class="card work glass lens rv"><small>Прототип</small><h3>Забон бо ҳадаф</h3><p>Изучение языков для тех, кто говорит по-таджикски.</p></div>
+    <div class="card work glass lens rv"><small>APK</small><h3>Ещё 3 приложения</h3><p>Скоро здесь появятся названия и описания.</p></div>
+  </div>
+</section>
+
+<style>
+footer{text-align:center;padding-bottom:110px}
+.contact{padding:48px 22px}
+.contact p{color:var(--mute);margin:0 0 24px;overflow-wrap:anywhere;font-size:clamp(18px,4vw,28px);font-weight:600}
+</style>
+<style>
+.ff{padding:28px;max-width:640px;margin:0 auto}
+.ff select{width:100%;margin-bottom:12px;padding:15px 18px;border-radius:99px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font:600 16px inherit;font-family:inherit}
+.ff option,.ff optgroup{color:#111}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.vals div{border-radius:22px;padding:14px;background:#ffffff17;box-shadow:inset 1px 1px 1px #ffffff70;font-size:13px;color:var(--mute);animation:up .6s var(--ease) both}
+.vals b{display:block;font-size:30px;color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:16px;text-align:center}
+</style>
+<section id="settings">
+  <h2 class="rv">Настройки Free Fire</h2>
+  <div class="ff glass rv">
+    <select id="brand" aria-label="Марка телефона"></select>
+    <select id="model" aria-label="Модель телефона"></select>
+    <div class="vals" id="vals" aria-live="polite"></div>
+    <p class="note">Это стартовые значения. Подстройте их под себя в тренировочном режиме.</p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="contact glass lens rv">
+    <h2>Напишите мне</h2>
+    <p>TikTok: @code.by.iso.pups_</p>
+    <a class="btn glass" href="https://www.tiktok.com/@code.by.iso.pups_" target="_blank" rel="noopener">Открыть TikTok ↗</a>
+  </div>
+</footer>
+
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Живой фон: плавные шёлковые волны
+(() => {
+  const c = document.getElementById('wall'), gl = c.getContext('webgl', {antialias:false});
+  if (!gl) return;
+  const prog = gl.createProgram();
+  const add = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); };
+  add(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+  add(gl.FRAGMENT_SHADER, `precision mediump float;uniform vec2 r;uniform float t;
+  void main(){
+    vec2 uv=gl_FragCoord.xy/r, p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);
+    vec3 col=mix(vec3(.015,.02,.07),vec3(.05,.03,.14),uv.y);
+    for(int i=0;i<4;i++){
+      float f=float(i);
+      float y=p.y+.62-f*.4+.17*sin(p.x*(1.7+f*.35)+t*(.22+f*.05)+f*2.1)+.09*sin(p.x*3.6-t*.31+f);
+      vec3 hue=i==0?vec3(.45,.12,.95):i==1?vec3(.05,.38,1.):i==2?vec3(.98,.16,.52):vec3(.05,.82,.85);
+      float body=smoothstep(.34,0.,y)*smoothstep(-.02,.0,y);
+      float edge=exp(-abs(y)*70.);
+      col=mix(col,hue*.8,body*.62);
+      col+=hue*edge*.55+vec3(.5)*exp(-abs(y)*260.);
+    }
+    col*=1.-.35*dot(p*.6,p*.6);
+    gl_FragColor=vec4(col,1.);
+  }`);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const r = gl.getUniformLocation(prog, 'r'), t = gl.getUniformLocation(prog, 't');
+  const draw = ms => {
+    const w = Math.round(c.clientWidth * .8), hh = Math.round(c.clientHeight * .8);
+    if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; gl.viewport(0, 0, w, hh); }
+    gl.uniform2f(r, w, hh); gl.uniform1f(t, ms / 1000 + 4);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!calm) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+
+// Искры-X при касании
+addEventListener('pointerdown', e => {
+  if (calm || !document.body.animate) return;
+  for (let i = 0; i < 7; i++) {
+    const s = document.createElement('span'), a = i / 7 * 6.283, d = 45 + Math.random() * 45;
+    s.className = 'spark'; s.textContent = 'X'; s.style.left = e.clientX - 8 + 'px'; s.style.top = e.clientY - 18 + 'px';
+    document.body.appendChild(s);
+    s.animate([{transform:'scale(1)', opacity:1}, {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${180+i*40}deg) scale(.2)`, opacity:0}], {duration:750, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => s.remove();
+  }
+});
+
+// Преломление на краях стекла. Работает в Chrome; в других браузерах остаётся матовое стекло.
+if (/Chrome\//.test(navigator.userAgent) && 'ResizeObserver' in window) {
+  const NS = 'http://www.w3.org/2000/svg', defs = document.getElementById('defs');
+  const make = (name, attrs, parent) => {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    parent.appendChild(n); return n;
+  };
+  const map = (w, h, radius) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), img = g.createImageData(w, h);
+    const r = Math.min(radius, w / 2, h / 2), edge = Math.min(32, h / 2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - w / 2, py = y + .5 - h / 2;
+      const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+      let nx = 0, ny = 0;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); nx = qx / l; ny = qy / l; }
+      else if (qx > qy) nx = 1; else ny = 1;
+      const dist = -(Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r);
+      const k = Math.pow(Math.max(0, 1 - Math.max(0, dist) / edge), 2);
+      const i = (y * w + x) * 4;
+      img.data[i] = 128 - nx * Math.sign(px) * k * 127;
+      img.data[i + 1] = 128 - ny * Math.sign(py) * k * 127;
+      img.data[i + 2] = 128; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); return c.toDataURL();
+  };
+  document.querySelectorAll('.lens').forEach((el, i) => {
+    const f = make('filter', {id:'lens' + i, x:0, y:0, filterUnits:'userSpaceOnUse', 'color-interpolation-filters':'sRGB'}, defs);
+    const im = make('feImage', {x:0, y:0, result:'m', preserveAspectRatio:'none'}, f);
+    make('feDisplacementMap', {in:'SourceGraphic', in2:'m', scale:55, xChannelSelector:'R', yChannelSelector:'G'}, f);
+    new ResizeObserver(() => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) return;
+      for (const n of [f, im]) { n.setAttribute('width', w); n.setAttribute('height', h); }
+      im.setAttribute('href', map(w, h, parseFloat(getComputedStyle(el).borderRadius) || 34));
+      el.style.backdropFilter = `url(#lens${i}) blur(3px) saturate(180%)`;
+    }).observe(el);
+  });
+}
+
+document.querySelectorAll('.glass').forEach(el => el.addEventListener('pointermove', e => {
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--x', e.clientX - r.left + 'px');
+  el.style.setProperty('--y', e.clientY - r.top + 'px');
+}));
+
+if (!calm && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); }
+  }), {threshold:.1});
+  document.querySelectorAll('.rv').forEach(el => { el.classList.add('wait'); io.observe(el); });
+}
+// Приветственные слайды
+const intro = document.getElementById('intro'), deck = document.getElementById('deck'), back = document.getElementById('back');
+const quiz = [
+  ['Откуда вы узнали обо мне?', ['TikTok', 'От друга', 'Из гильдии', 'Другое']],
+  ['Кто вы?', ['Игрок', 'Лидер гильдии', 'Нужен сайт или приложение', 'Просто смотрю']],
+  ['Какой у вас телефон?', ['Samsung', 'Xiaomi', 'Redmi', 'POCO', 'iPhone', 'Другой']],
+  ['Давно играете в Free Fire?', ['Недавно начал', 'Около года', 'Несколько лет', 'Не играю']],
+  ['Что мешает в игре?', ['Прицел', 'Лаги', 'Телефон греется', 'Ничего']],
+  ['У вас есть гильдия?', ['Да', 'Нет', 'Хочу создать']],
+  ['Нужен монтаж видео?', ['Да, ролики для TikTok', 'Да, другое видео', 'Пока нет']],
+  ['Что показать первым?', ['🎯 Настройки', '🎬 Монтаж', '💻 Сайты и приложения', '✨ Всё сразу']]
+];
+const targets = ['settings', 'montage', 'work', 'top'], answers = [];
+const add = (html) => { const d = document.createElement('div'); d.className = 'slide'; d.innerHTML = html; deck.appendChild(d); return d; };
+const opt = (text, i, cls = '') => `<button class="opt glass ${cls}" style="--i:${i}">${text}</button>`;
+add('<div class="x bigx">X</div><h2>ISOJANE 67X</h2><p>8 коротких вопросов, и покажу то, что вам нужно.</p>' + opt('Начать', 0)).querySelector('.opt').onclick = () => go(1);
+quiz.forEach(([q, list], n) => {
+  add(`<div class="num">${n + 1} из ${quiz.length}</div><h2>${q}</h2>` + list.map((t, i) => opt(t, i)).join(''))
+    .querySelectorAll('.opt').forEach((b, i) => b.onclick = () => { answers[n] = i; go(n + 2); });
+});
+const last = add('<div class="x bigx">X</div><h2>Готово!</h2><p>Хотите, чтобы я увидел ответы? Скопируйте и отправьте мне в TikTok.</p><div class="sum" id="sum"></div>' + opt('Открыть сайт', 0, 'open') + opt('Скопировать ответы', 1, 'cp'));
+const slides = [...deck.children];
+let step = 0;
+function go(n) {
+  step = n;
+  slides.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('gone', i < n); s.inert = i !== n; });
+  back.hidden = n === 0;
+  document.getElementById('prog').style.width = Math.min(n / quiz.length, 1) * 100 + '%';
+  if (n === slides.length - 1) document.getElementById('sum').textContent = quiz.map(([q, l], i) => `${q} ${l[answers[i]]}`).join('\n');
+  intro.scrollTop = 0;
+}
+const close = id => {
+  intro.classList.add('done'); intro.inert = true; document.body.style.overflow = '';
+  if (id && id !== 'top') setTimeout(() => document.getElementById(id).scrollIntoView({behavior: calm ? 'auto' : 'smooth'}), 250);
+};
+back.onclick = () => go(step - 1);
+document.getElementById('skip').onclick = () => close();
+last.querySelector('.open').onclick = () => {
+  const brand = [...brandEl.options].find(o => o.text === quiz[2][1][answers[2]]);
+  if (brand) { brandEl.value = brand.value; fill(); }
+  close(targets[answers[7]]);
+};
+last.querySelector('.cp').onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('sum').textContent); b.textContent = 'Скопировано ✓'; }
+  catch { b.textContent = 'Выделите текст и скопируйте'; }
+};
+document.body.style.overflow = 'hidden';
+go(0);
+
+// Настройки: та же формула, что на сайте SHARIPOV-X
+const phoneCatalog = [
+            {
+                id: 'samsung',
+                name: 'Samsung',
+                series: [
+                    { name: 'Galaxy A', models: ['Galaxy A04', 'Galaxy A05', 'Galaxy A06', 'Galaxy A10', 'Galaxy A12', 'Galaxy A13', 'Galaxy A14', 'Galaxy A15', 'Galaxy A16', 'Galaxy A20s', 'Galaxy A21s', 'Galaxy A23', 'Galaxy A24', 'Galaxy A25', 'Galaxy A30s', 'Galaxy A31', 'Galaxy A32', 'Galaxy A33', 'Galaxy A34', 'Galaxy A35', 'Galaxy A36', 'Galaxy A50', 'Galaxy A51', 'Galaxy A52', 'Galaxy A53', 'Galaxy A54', 'Galaxy A55', 'Galaxy A56', 'Galaxy A70', 'Galaxy A71', 'Galaxy A72', 'Galaxy A73'] },
+                    { name: 'Galaxy S', models: ['Galaxy S10', 'Galaxy S20', 'Galaxy S20 FE', 'Galaxy S21', 'Galaxy S21 FE', 'Galaxy S22', 'Galaxy S23', 'Galaxy S23 FE', 'Galaxy S24', 'Galaxy S24 FE', 'Galaxy S24 Ultra', 'Galaxy S25', 'Galaxy S25 Ultra'] },
+                    { name: 'Galaxy M', models: ['Galaxy M12', 'Galaxy M13', 'Galaxy M14', 'Galaxy M23', 'Galaxy M31', 'Galaxy M32', 'Galaxy M33', 'Galaxy M34', 'Galaxy M35', 'Galaxy M51', 'Galaxy M52', 'Galaxy M53', 'Galaxy M54', 'Galaxy M55'] },
+                    { name: 'Galaxy F', models: ['Galaxy F13', 'Galaxy F14', 'Galaxy F15', 'Galaxy F23', 'Galaxy F34', 'Galaxy F41', 'Galaxy F54', 'Galaxy F55'] },
+                    { name: 'Galaxy Z', models: ['Galaxy Z Flip 3', 'Galaxy Z Flip 4', 'Galaxy Z Flip 5', 'Galaxy Z Flip 6', 'Galaxy Z Fold 3', 'Galaxy Z Fold 4', 'Galaxy Z Fold 5', 'Galaxy Z Fold 6'] },
+                    { name: 'Galaxy Note', models: ['Galaxy Note 10', 'Galaxy Note 10+', 'Galaxy Note 20', 'Galaxy Note 20 Ultra'] }
+                ]
+            },
+            {
+                id: 'xiaomi',
+                name: 'Xiaomi',
+                series: [
+                    { name: 'Xiaomi', models: ['Xiaomi 11T', 'Xiaomi 11T Pro', 'Xiaomi 12', 'Xiaomi 12T', 'Xiaomi 12T Pro', 'Xiaomi 13', 'Xiaomi 13T', 'Xiaomi 13T Pro', 'Xiaomi 14', 'Xiaomi 14T', 'Xiaomi 14T Pro', 'Xiaomi 15'] },
+                    { name: 'Xiaomi Mix / Pad', models: ['Xiaomi Mix 4', 'Xiaomi Mix Fold 2', 'Xiaomi Mix Fold 3', 'Xiaomi Pad 5', 'Xiaomi Pad 6'] }
+                ]
+            },
+            {
+                id: 'redmi',
+                name: 'Redmi',
+                series: [
+                    { name: 'Redmi Note', models: ['Redmi Note 8', 'Redmi Note 8 Pro', 'Redmi Note 9', 'Redmi Note 9 Pro', 'Redmi Note 10', 'Redmi Note 10 Pro', 'Redmi Note 11', 'Redmi Note 11 Pro', 'Redmi Note 12', 'Redmi Note 12 Pro', 'Redmi Note 13', 'Redmi Note 13 Pro', 'Redmi Note 13 Pro+', 'Redmi Note 14', 'Redmi Note 14 Pro'] },
+                    { name: 'Redmi', models: ['Redmi 9', 'Redmi 9A', 'Redmi 9C', 'Redmi 10', 'Redmi 10C', 'Redmi 12', 'Redmi 12C', 'Redmi 13', 'Redmi 13C', 'Redmi 14', 'Redmi 14C'] },
+                    { name: 'Redmi A', models: ['Redmi A1', 'Redmi A2', 'Redmi A3', 'Redmi A3x'] },
+                    { name: 'Redmi K', models: ['Redmi K40', 'Redmi K50', 'Redmi K60', 'Redmi K70'] }
+                ]
+            },
+            {
+                id: 'poco',
+                name: 'POCO',
+                series: [
+                    { name: 'POCO X', models: ['POCO X3', 'POCO X3 Pro', 'POCO X3 NFC', 'POCO X4 Pro', 'POCO X5', 'POCO X5 Pro', 'POCO X6', 'POCO X6 Pro', 'POCO X7'] },
+                    { name: 'POCO F', models: ['POCO F3', 'POCO F4', 'POCO F4 GT', 'POCO F5', 'POCO F5 Pro', 'POCO F6', 'POCO F6 Pro'] },
+                    { name: 'POCO M', models: ['POCO M3', 'POCO M4', 'POCO M4 Pro', 'POCO M5', 'POCO M6', 'POCO M6 Pro'] },
+                    { name: 'POCO C', models: ['POCO C3', 'POCO C40', 'POCO C55', 'POCO C65', 'POCO C75'] }
+                ]
+            },
+            {
+                id: 'realme',
+                name: 'Realme',
+                series: [
+                    { name: 'Realme Number', models: ['Realme 7', 'Realme 8', 'Realme 9', 'Realme 10', 'Realme 11', 'Realme 12', 'Realme 13', 'Realme 14'] },
+                    { name: 'Realme C', models: ['Realme C11', 'Realme C15', 'Realme C21', 'Realme C25', 'Realme C33', 'Realme C35', 'Realme C51', 'Realme C53', 'Realme C55', 'Realme C63', 'Realme C67'] },
+                    { name: 'Realme GT', models: ['Realme GT', 'Realme GT Neo 2', 'Realme GT Neo 3', 'Realme GT 5', 'Realme GT 6'] },
+                    { name: 'Realme Narzo', models: ['Narzo 30', 'Narzo 50', 'Narzo 60', 'Narzo 70'] }
+                ]
+            },
+            {
+                id: 'oppo',
+                name: 'OPPO',
+                series: [
+                    { name: 'OPPO A', models: ['OPPO A15', 'OPPO A16', 'OPPO A17', 'OPPO A18', 'OPPO A38', 'OPPO A54', 'OPPO A57', 'OPPO A58', 'OPPO A59', 'OPPO A74', 'OPPO A78', 'OPPO A79', 'OPPO A98'] },
+                    { name: 'OPPO Reno', models: ['Reno 6', 'Reno 7', 'Reno 8', 'Reno 10', 'Reno 11', 'Reno 12'] },
+                    { name: 'OPPO Find', models: ['Find X3', 'Find X5', 'Find X6', 'Find N2', 'Find N3'] }
+                ]
+            },
+            {
+                id: 'vivo',
+                name: 'vivo',
+                series: [
+                    { name: 'vivo Y', models: ['vivo Y15', 'vivo Y17', 'vivo Y20', 'vivo Y21', 'vivo Y22', 'vivo Y27', 'vivo Y33s', 'vivo Y35', 'vivo Y36', 'vivo Y53s'] },
+                    { name: 'vivo V', models: ['vivo V21', 'vivo V23', 'vivo V25', 'vivo V27', 'vivo V29', 'vivo V30'] },
+                    { name: 'vivo X', models: ['vivo X60', 'vivo X70', 'vivo X80', 'vivo X90', 'vivo X100'] }
+                ]
+            },
+            {
+                id: 'honor',
+                name: 'Honor',
+                series: [
+                    { name: 'Honor X', models: ['Honor X6', 'Honor X7', 'Honor X8', 'Honor X8b', 'Honor X9', 'Honor X9a', 'Honor X9b'] },
+                    { name: 'Honor Number', models: ['Honor 90', 'Honor 90 Lite', 'Honor 200', 'Honor 200 Lite'] },
+                    { name: 'Honor Magic', models: ['Honor Magic 5', 'Honor Magic 6', 'Honor Magic V'] }
+                ]
+            },
+            {
+                id: 'huawei',
+                name: 'Huawei',
+                series: [
+                    { name: 'Huawei P', models: ['P30', 'P40', 'P50', 'P60'] },
+                    { name: 'Huawei Nova', models: ['Nova 8', 'Nova 9', 'Nova 10', 'Nova 11', 'Nova 12'] },
+                    { name: 'Huawei Y', models: ['Y6', 'Y7', 'Y8p', 'Y9'] }
+                ]
+            },
+            {
+                id: 'tecno',
+                name: 'Tecno',
+                series: [
+                    { name: 'Spark', models: ['Spark 7', 'Spark 8', 'Spark 9', 'Spark 10', 'Spark 20', 'Spark 20 Pro', 'Spark 30'] },
+                    { name: 'Camon', models: ['Camon 18', 'Camon 19', 'Camon 20', 'Camon 20 Pro', 'Camon 30'] },
+                    { name: 'Pova', models: ['Pova 3', 'Pova 4', 'Pova 5', 'Pova 6'] },
+                    { name: 'Phantom', models: ['Phantom X', 'Phantom X2', 'Phantom V Fold'] }
+                ]
+            },
+            {
+                id: 'infinix',
+                name: 'Infinix',
+                series: [
+                    { name: 'Hot', models: ['Hot 10', 'Hot 11', 'Hot 12', 'Hot 20', 'Hot 30', 'Hot 40', 'Hot 50'] },
+                    { name: 'Note', models: ['Note 10', 'Note 11', 'Note 12', 'Note 30', 'Note 40'] },
+                    { name: 'Zero', models: ['Zero 5G', 'Zero 20', 'Zero 30'] },
+                    { name: 'Smart', models: ['Smart 6', 'Smart 7', 'Smart 8'] }
+                ]
+            },
+            {
+                id: 'itel',
+                name: 'Itel',
+                series: [
+                    { name: 'Itel A', models: ['Itel A18', 'Itel A49', 'Itel A60', 'Itel A70'] },
+                    { name: 'Itel P', models: ['Itel P38', 'Itel P55', 'Itel P65'] },
+                    { name: 'Itel S', models: ['Itel S18', 'Itel S23'] }
+                ]
+            },
+            {
+                id: 'iphone',
+                name: 'iPhone',
+                series: [
+                    { name: 'iPhone', models: ['iPhone 8', 'iPhone XR', 'iPhone 11', 'iPhone 12', 'iPhone 13', 'iPhone 14', 'iPhone 15', 'iPhone 16'] },
+                    { name: 'iPhone Plus / Pro', models: ['iPhone 11 Pro', 'iPhone 12 Pro', 'iPhone 13 Pro', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max'] },
+                    { name: 'iPhone SE', models: ['iPhone SE 2020', 'iPhone SE 2022', 'iPhone SE 3'] }
+                ]
+            },
+            {
+                id: 'oneplus',
+                name: 'OnePlus',
+                series: [
+                    { name: 'OnePlus', models: ['OnePlus 9', 'OnePlus 10', 'OnePlus 11', 'OnePlus 12'] },
+                    { name: 'Nord', models: ['Nord 2', 'Nord CE 2', 'Nord CE 3', 'Nord 3', 'Nord 4'] }
+                ]
+            },
+            {
+                id: 'motorola',
+                name: 'Motorola',
+                series: [
+                    { name: 'Moto G', models: ['Moto G22', 'Moto G32', 'Moto G54', 'Moto G84'] },
+                    { name: 'Moto E', models: ['Moto E13', 'Moto E22', 'Moto E40'] },
+                    { name: 'Edge', models: ['Edge 20', 'Edge 30', 'Edge 40', 'Edge 50'] }
+                ]
+            }
+        ];
+const brandEl = document.getElementById('brand'), modelEl = document.getElementById('model'), vals = document.getElementById('vals');
+const pick = (hash, min, max, salt) => min + ((hash + salt * 9973) % (max - min + 1));
+const show = () => {
+  const model = modelEl.value; let h = 0;
+  for (const c of `${brandEl.value}|${model}`) h = (h * 33 + c.charCodeAt(0)) >>> 0;
+  const top = /S1[0-9]|S2[0-9]|Ultra|iPhone 1[3-6] Pro|Xiaomi 1[3-5]|POCO F[4-6]|Find|Magic|GT 6|X100/.test(model);
+  const weak = /A0[0-9]|A1[0-4]|Redmi 9|Redmi A|C3|C11|Hot 1|Itel|Y6|Spark 7|Galaxy A10|Galaxy A12/.test(model);
+  const list = [['Общая', pick(h, top ? 188 : weak ? 162 : 174, top ? 200 : weak ? 184 : 196, 1)],
+    ['Красная точка', pick(h, weak ? 148 : 156, weak ? 168 : 179, 2)], ['Прицел 2x', pick(h, 139, 161, 3)],
+    ['Прицел 4x', pick(h, 128, 149, 4)], ['Снайперка', pick(h, 96, 118, 5)], ['AWM', pick(h, 82, 104, 6)],
+    ['Графика', 'Smooth'], ['FPS', top ? 'Ultra' : 'High'], ['Выс. разрешение', 'Выкл'], ['Тени', 'Выкл']];
+  vals.innerHTML = list.map(([k, v], i) => `<div style="animation-delay:${i * 45}ms">${k}<b>${v}</b></div>`).join('');
+};
+const fill = () => {
+  const b = phoneCatalog.find(x => x.id === brandEl.value);
+  modelEl.innerHTML = b.series.map(s => `<optgroup label="${s.name}">${s.models.map(m => `<option>${m}</option>`).join('')}</optgroup>`).join('');
+  show();
+};
+brandEl.innerHTML = phoneCatalog.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+brandEl.addEventListener('change', fill); modelEl.addEventListener('change', show); fill();
+</script>
+</body>
+</html>
